@@ -1,0 +1,41 @@
+# Docker compose for the dashboard.
+#
+# IMPORTANT: the backend needs to talk to a PM2 daemon. PM2 stores its state
+# under $HOME/.pm2 by default (typically /root/.pm2 or /home/<user>/.pm2 on
+# Linux hosts). Mount that directory read-write into the container so the
+# programmatic API in the container can reach the host's PM2 daemon socket.
+#
+# If you instead want PM2 to run *inside* the container, drop the volume
+# mount and start your apps via the dashboard container — they will live and
+# die with that container.
+
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      FRONTEND_ORIGIN: "http://localhost:3000"
+      JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET in your .env}"
+      SQLITE_PATH: /app/data/dashboard.sqlite
+      PM2_HOME: /root/.pm2
+    volumes:
+      - dashboard-data:/app/data
+      - ${PM2_HOME:-/root/.pm2}:/root/.pm2
+    ports:
+      - "4000:4000"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE: "http://api:4000"
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  dashboard-data:

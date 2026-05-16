@@ -1,0 +1,10 @@
+{
+  "name": "sample-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tiny HTTP service used to demo the PM2 dashboard",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  }
+}
